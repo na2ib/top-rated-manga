@@ -30,7 +30,7 @@ const fetchJikanWithRetry = async (url, retries = 1) => {
     throw new Error(`Jikan HTTP error! status: ${response.status}`);
   }
   const data = await response.json();
-  return { results: data.data || [], pagination: data.pagination || {} };
+  return { results: data.data || [], pagination: data.pagination || {}, isFallback: false };
 };
 
 const fetchKitsuFallback = async (url) => {
@@ -41,7 +41,8 @@ const fetchKitsuFallback = async (url) => {
   const json = await response.json();
   return { 
     results: normalizeKitsu(json.data || []), 
-    pagination: { has_next_page: !!json.links?.next } 
+    pagination: { has_next_page: !!json.links?.next },
+    isFallback: false
   };
 };
 
@@ -56,7 +57,8 @@ export const getPopularManga = async (page = 1) => {
       console.error("Kitsu failed, falling back to local mock data...", kitsuErr);
       return { 
         results: page === 1 ? mockMangaList : [], 
-        pagination: { has_next_page: false } 
+        pagination: { has_next_page: false },
+        isFallback: true
       };
     }
   }
@@ -74,7 +76,8 @@ export const searchManga = async (query, page = 1) => {
       const filtered = mockMangaList.filter(m => m.title.toLowerCase().includes(query.toLowerCase()));
       return { 
         results: page === 1 ? filtered : [], 
-        pagination: { has_next_page: false } 
+        pagination: { has_next_page: false },
+        isFallback: true
       };
     }
   }

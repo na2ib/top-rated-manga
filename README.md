@@ -33,7 +33,7 @@ MangaVault is a resilient, visually striking manga discovery platform. Built wit
 
 | Category | Technology |
 | :--- | :--- |
-| **Frontend Framework** | React 18 (Functional Components, Hooks) |
+| **Frontend Framework** | React 19 (Functional Components, Hooks) |
 | **Styling** | Tailwind CSS v4 (Utility-first, CSS variables) |
 | **Icons** | Lucide React |
 | **API Providers** | Jikan API v4 (Primary), Kitsu API (Fallback) |

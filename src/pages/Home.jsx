@@ -1,6 +1,6 @@
 import MangaCard from "../components/MangaCard.jsx";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, WifiOff } from "lucide-react";
 import { 
     searchManga, 
     getPopularManga as getTopManga 
@@ -13,6 +13,7 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasNextPage, setHasNextPage] = useState(true);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [fetchParams, setFetchParams] = useState({ query: "", page: 1 });
   const observer = useRef();
 
@@ -45,6 +46,9 @@ function Home() {
         
         setManga(prev => page === 1 ? response.results : [...prev, ...response.results]);
         setHasNextPage(response.pagination?.has_next_page || false);
+        setUsingFallback(prev =>
+          page === 1 ? Boolean(response.isFallback) : prev || Boolean(response.isFallback)
+        );
         setError(null);
       } catch (err) {
         console.log(err);
@@ -81,7 +85,7 @@ function Home() {
           </div>
           <input
             type="text"
-            placeholder="Search manga, authors, or genres..."
+            placeholder="Search manga by title..."
             className="w-full pl-14 pr-[120px] py-4 rounded-full bg-white/[0.04] border border-white/[0.08] backdrop-blur-[20px] text-white placeholder:text-white/30 outline-none focus:bg-white/[0.06] focus:border-white/[0.15] focus:shadow-[0_0_25px_rgba(138,75,255,0.3),inset_0_0_10px_rgba(255,255,255,0.05)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] text-lg"
             value={searchQuery}
             onChange={(e) => {
@@ -136,6 +140,15 @@ function Home() {
         </div>
       ) : (
         <>
+          {usingFallback && (
+            <div className="w-full mb-8 px-5 py-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 backdrop-blur-md flex items-center gap-3 text-amber-200 text-sm animate-in fade-in duration-300">
+              <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
+              <p>
+                Live APIs are currently unavailable. Showing offline fallback manga data.
+              </p>
+            </div>
+          )}
+
           <div className="w-full grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-6">
             {manga.map((item, index) => ( 
               <div 
@@ -197,7 +210,7 @@ function Home() {
           </div>
           <h3 className="text-xl font-bold text-white mb-2">No Results Found</h3>
           <p className="text-white/60">
-            No manga found for '{searchQuery}'. Try another title or check your spelling.
+            No manga found for '{fetchParams.query}'. Try another title or check your spelling.
           </p>
         </div>
       )}
